@@ -11,6 +11,12 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
+# Local working notes and superseded HW2 reference code (kept locally, not published)
+CLAUDE.md
+HW2/results/
+HW2/src/model_selection.py
+HW2/src/problem1.py
+
 # LaTeX build files
 *.aux
 *.log

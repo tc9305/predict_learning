@@ -73,7 +73,7 @@ vc 在四種設定的風險 p95 都單獨最低。
 - VC（分類，加法界）：n = 236、η = 4/√236 → 信心 74%。線性 h=3：R_emp 0.483、Φ 0.298、上限 0.781；二次 h=6：0.428、0.385、0.813。n/h 78.7、39.3 > 15 → 為「固定低容量模型、不搜尋模型大小」提供直覺支持，但上限 > 0.5 保證不了有用的分類器。要提資料不獨立、分布會變；結論只限這兩個模型與輸入。
 
 ## HW3 檔案與決定（2026-12-01 開始）
-- `HW3/instructions/HW3.pdf`（文字型）：P1（3 分）4x4 SOM 分群 17 種語言，字集為身體部位 skin…heart；P2（3 分）推導 MLP 分類用 log-likelihood 損失的 backprop 更新規則；P3（4 分）重做 Example 6.3，(a) RBF、(b) MLP，隱藏單元 2, 5, 10, 15, 20, 25。
+- `HW3/Instructions/HW3.pdf`（文字型）：P1（3 分）4x4 SOM 分群 17 種語言，字集為身體部位 skin…heart；P2（3 分）推導 MLP 分類用 log-likelihood 損失的 backprop 更新規則；P3（4 分）重做 Example 6.3，(a) RBF、(b) MLP，隱藏單元 2, 5, 10, 15, 20, 25。
 - `Section_6_7.pdf`（課本 p.256–260，掃描）：每字取前 3 個字母（不計順序）→ 27 維 0/1（index 0 = 空白，1–26 = a–z），10 字串接成 270 維；batch SOM、4x4、neighborhood 1 → 0.15、70 次迭代、歐氏距離；Fig. 6.23 是數字字集結果。
 - `Example_6_1.pdf`（p.228–229）：x ~ U[0,1]、y = sin²(2πx) + N(0, 0.1²)、n = 30，MLP 標準 backprop；`Example_6_3.pdf`（p.237–239）：RBF 中心與寬度先用非監督學習估、寬度用內部 CV 選、線性係數用最小平方。
 - 講義：batch SOM `lecture_set06.pdf` p.32（投影 + 核平滑），鄰域函數與遞減排程 p.29；交叉熵損失 `lecture_set08.pdf` p.22；backprop `lecture_set05.pdf` p.36–40、`lecture_set07.pdf` p.44–56（尚未細讀）。
@@ -85,7 +85,7 @@ vc 在四種設定的風險 p95 都單獨最低。
 - P3 定義：Example 6.3（Instructions）＝m 唯一參數、中心與寬度用非監督學習、寬度用內部 CV、權重用最小平方；講義 `lecture_set07.pdf` p.21–22：f_m(x) = w_0 + Σ w_j g(‖x − v_j‖/α_j)、中心用 SOM/GLA/分群、α_j = γ r_j（r_j 最近其他中心距離，1 ≤ γ ≤ 3）；`lecture_set05.pdf` p.28 高斯 g。做法：GLA（k-means，seed 0）放中心、γ ∈ linspace(1, 3, 9) 用 LOO 選（5 折時 m ≥ 20 參數數 > 24 筆訓練資料，CV 爆到 10⁶，所以用 LOO）。資料 seed 0 存 `HW3/data/sine2_train.csv`（σ = 0.1，和 HW2 的 0.2 不同）。
 - P3-L6 完成：`python -m practice.p3_mine`（輸出 `p3_mine_output.txt`、圖 `p3_rbf_fits.png`）。風險 m = 2/5/10/15/20/25：0.1236、0.0101、0.0071、0.0108、0.1205、0.4172；訓練 MSE 0.0728 → 0.0009；m = 20、25 最小寬度 0.0002。`python -m practice.p3_checks`（20 組資料）：中位數風險 0.1270、0.0052、0.0085、0.0167、0.1076、0.3697；p90 m = 20 為 1.88、m = 25 為 76.2；最佳 m：5 和 10 各 10 次。
 - P3-L7 完成（MLP，講義 `lecture_set07.pdf` p.45–56）：sigmoid 隱藏層＋線性輸出、x 標準化、逐筆 backprop＋動量 0.9、學習率 0.05 → 0.001 指數遞減、30000 epoch（2000 epoch 時訓練 MSE 卡 0.056）、初始權重 U[−0.5, 0.5]、10 個起點取訓練 MSE 最小者；`p3_mine` 約 2 分鐘、圖 `p3_mlp_fits.png`。主資料風險 m = 2…25：0.0899、0.0083、0.0082、0.0088、0.0090、0.0086；訓練 MSE 0.0488，其餘 0.0033–0.0038。`p3_checks`（約 10 分鐘，5 個 process）Check 2 起點敏感度（min/med/max）：RBF m = 25 0.0305/0.5115/3.8551、MLP 0.0086/0.0088/0.0092；m = 5 MLP 有一次 0.1304、RBF 0.0061–0.0141。Check 3 MLP 20 組資料中位數 0.0829、0.0063、0.0064、0.0058、0.0061、0.0064；m ≥ 5 最大值都在 0.112–0.115（是否同一組資料卡住未驗證）；最佳 m 分散 5:6、10:4、15:1、20:4、25:5。最差資料 seed 14：m = 5 為 0.1120，同組 m = 10/15/20 只有 0.0027–0.0029（最大值不是同一組資料）。`p3_checks` 另存 `p3_risks_20sets.csv`、圖 `p3_risk_vs_m.png`。
-- 報告（2026-12-01 初版）：`HW3/report/main.tex` + `problem1/2/3.tex` + `appendix.tex`，XeLaTeX 編譯 11 頁、無警告。已刪除只在暫存區試跑得到的數字（2000 epoch 的 0.056）。待使用者看過；尚未 commit。
+- 報告（2026-12-01 初版）：`HW3/report/main.tex` + `problem1/2/3.tex` + `appendix.tex`，XeLaTeX 編譯 11 頁、無警告。已刪除只在暫存區試跑得到的數字（2000 epoch 的 0.056）。待使用者看過；尚未 commit。新增 `HW3/README.md`（仿 HW2：結果速覽、執行方式、方法依據、檔案導覽）、`HW3/requirements.txt`（同 HW2），根目錄 README 補上 HW3（表格、架構樹、介紹、執行方式、注意事項）；所有相對連結已檢查存在。
 - 進度（舊紀錄）：P1-L1 完成（`HW3/practice/p1_mine.py` 距離矩陣）。d2 最小的幾對：Cz–Sk 2、No–Da 10、Sk–Cr 11、Fi–Et 12、Pt–Es 13；16/17 語言的最近鄰在同語系；Hungarian 平均 d2 49.6（其他 36.6–41.2），最近鄰是 Polish/Croatian（44），不是同屬芬蘭－烏戈爾語系的 Finnish/Estonian。P1-L2 完成（輸出已併入 `p1_mine_output.txt`）：格點 z = (j−1)/4 ∈ {0, .25, .5, .75}（照講義 p.33）、高斯鄰域、α(k) = 1·(0.15/1)^(k/70)、k = 1..70、初始中心 = 隨機 16 種語言（seed 0）。結果 7 格空；四大群各佔一角，Hungarian 在 Finnish/Estonian 與 Polish 之間，English 單獨一格在北歐旁。暫存區試跑 seed 0–5：空格 7–8，地圖會旋轉／翻轉，Hungarian 6 次中 5 次與 Fi/Et 同格或相鄰（尚未寫成正式腳本）。下一課 P1-L3：畫圖、多 seed 穩定性、與 Fig. 6.23 比較。
 
 ## 常識筆記
@@ -121,4 +121,5 @@ vc 在四種設定的風險 p95 都單獨最低。
 
 ## Git
 - 2026-11-10 起依序 push 到 GitHub main：ade6d6a（HW2 初版）→ 1ad880f（題目移到各作業的 `Instructions/`、HW1 英文報告移到 `HW1/report/`；HW1 程式維持原樣，使用者不想重構）→ 36d29ee（審查修正：sin+cos 模型、只用課本 4 方法、分類 VC 界）→ e0438f2（驗證程式、附錄、gcv 更正）。
-- 刻意不 commit：CLAUDE.md、`HW2/results/`、`HW2/src/model_selection.py`、`HW2/src/problem1.py`。
+- 刻意不 commit：CLAUDE.md、`HW2/results/`、`HW2/src/model_selection.py`、`HW2/src/problem1.py`。**但使用者 2026-12-01 自己的 commit 81ed596（已 push）把這些連同 HW3 程式與報告一起 commit 了**，已告知使用者，待決定是否 `git rm --cached` 並加進 .gitignore。
+- 2026-12-01：b4eff77（HW3 README、requirements、`HW3/instructions` → `Instructions`，根目錄 README 補 HW3），尚未 push。Windows 改大小寫要用 `git mv` 經暫時名稱。

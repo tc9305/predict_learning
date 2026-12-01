@@ -1,0 +1,44 @@
+% ============================================================
+% Appendix of the combined HW3 report: how to reproduce the numbers.
+% Included from main.tex via \input{appendix}.
+% ============================================================
+
+\section*{Appendix: reproducing the numbers}
+Five scripts in the folder \texttt{HW3/practice} print every number in this report and draw the figures. I ran them
+from the folder \texttt{HW3} with Python 3.11.9, NumPy 2.4.6, pandas 3.0.6 and Matplotlib 3.11.2, and saved the printed
+output of each script in a text file of the same name with the suffix \texttt{\_output.txt}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Script & What it prints and draws \\
+\midrule
+\texttt{p1\_mine.py} & Problem 1: nearest-neighbour table, SOM map for seed 0, Figure~\ref{fig:p1map}. \\
+\texttt{p1\_checks.py} & Check 1. \\
+\texttt{p2\_checks.py} & Check 2. \\
+\texttt{p3\_mine.py} & Problem 3: Table~\ref{tab:p3main}, Figures~\ref{fig:p3rbf} and~\ref{fig:p3mlp}; saves the
+training set in \texttt{data/sine2\_train.csv}. Runs in about 2 minutes. \\
+\texttt{p3\_checks.py} & Check 3, Table~\ref{tab:p3sets}, Figure~\ref{fig:p3cmp}; saves all risks in
+\texttt{p3\_risks\_20sets.csv}. Runs in about 10 minutes with 5 processes. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Checks}
+\begin{enumerate}
+  \item \textbf{SOM stability (Problem 1).} The batch SOM of the report trained with seeds 0 to 19 for the initial
+        centers. For each seed: number of empty units; for each of the Slavic, Romance, Germanic and Finnic groups,
+        whether the units of its members are connected through units that share a side or a corner; the same test for
+        Hungarian together with Finnish and Estonian; and the number of distinct assignments of languages to units,
+        where two maps count as the same when the same languages share units.
+  \item \textbf{Gradients (Problem 2).} The output error signal $\partial L/\partial b = \hat y - y$ against central
+        finite differences ($h = 10^{-6}$) at ten pairs $(b, y)$, largest difference $7.99 \times 10^{-10}$; the
+        output error signal of the log-likelihood and squared losses for $y = 1$ and $\hat y = 0.5, 0.1, 0.01, 0.001$;
+        all backpropagation gradients of a two-class network (3 inputs, 4 sigmoid hidden units, random weights with
+        seed 0) and of a three-class network with outputs $\hat y_q = e^{b_q}/\sum_r e^{b_r}$, each against finite
+        differences.
+  \item \textbf{Training sets and random starts (Problem 3).} 20 independent training sets of $n = 30$ (data seeds 0 to
+        19; seed 0 is the training set of the main experiment), each fitted with both networks for every $m$ under
+        the settings of the main experiment; the median, 90th percentile and maximum of the risk for each $m$, and the
+        $m$ with the lowest risk in each set. On the main training set: the risk of the RBF network for GLA seeds 0 to
+        9 and the risk of each of the ten MLP runs.
+\end{enumerate}

@@ -1,0 +1,21 @@
+training data: n = 30, x in [0.003, 0.997], saved in data/sine2_train.csv
+
+(a) RBF network
+  m  gamma  min alpha    LOO MSE  train MSE     risk
+  2   3.00     1.7569     0.0868     0.0728   0.1236
+  5   1.50     0.1786     0.0157     0.0100   0.0101
+ 10   2.00     0.0175     0.0077     0.0035   0.0071
+ 15   1.75     0.0045     0.0076     0.0019   0.0108
+ 20   1.50     0.0002     0.0425     0.0015   0.1205
+ 25   1.00     0.0002    70.9133     0.0009   0.4172
+saved practice/p3_rbf_fits.png
+
+(b) MLP network (10 random initial weights, 30000 epochs)
+  m  train MSE     risk   risk over the runs: min / median / max
+  2     0.0488   0.0899   0.0819 / 0.0859 / 0.1308
+  5     0.0035   0.0083   0.0083 / 0.0085 / 0.1304
+ 10     0.0036   0.0082   0.0080 / 0.0085 / 0.0087
+ 15     0.0033   0.0088   0.0080 / 0.0087 / 0.0089
+ 20     0.0038   0.0090   0.0086 / 0.0088 / 0.0827
+ 25     0.0036   0.0086   0.0086 / 0.0088 / 0.0092
+saved practice/p3_mlp_fits.png

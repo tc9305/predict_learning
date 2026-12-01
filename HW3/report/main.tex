@@ -1,0 +1,54 @@
+% !TEX program = xelatex
+% Main file of the combined HW3 report (Problems 1 + 2 + 3). Compile with XeLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[
+  margin=22mm,
+  includeheadfoot,
+  headheight=15pt,
+  headsep=6mm,
+  footskip=10mm
+]{geometry}
+\usepackage{xeCJK}
+\setCJKmainfont{Microsoft JhengHei}
+\setCJKmonofont{Microsoft JhengHei}
+\usepackage{float,needspace,textcomp}
+\usepackage[section]{placeins}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{caption,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{183153}
+\definecolor{blue}{HTML}{2369A8}
+\definecolor{pale}{HTML}{EEF4F9}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={Homework 3: Optimization, Neural Networks and SOM}}
+\graphicspath{{../practice/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.25}
+\captionsetup{font=small,labelfont=bf}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{navy}{PREDICTIVE LEARNING / HOMEWORK 3}}
+\fancyfoot[L]{\small Optimization, neural networks and SOM}
+\fancyfoot[R]{\thepage}
+\setlength{\headheight}{15pt}
+\begin{document}
+{\LARGE\bfseries\color{navy} Predictive Learning --- Homework 3}\par
+{\Large Optimization, Neural Networks and SOM}\par
+Name: 蔣碩文\par
+ID: 61547101S\par
+\textcolor{blue}{Problem 1 (SOM clustering of European languages), Problem 2 (backpropagation with the log-likelihood
+loss) and Problem 3 (RBF and MLP networks for univariate regression)}
+\par\textbf{Code and data:} \url{https://github.com/tc9305/predict_learning/tree/main/HW3}
+
+\input{problem1}
+
+\input{problem2}
+
+\input{problem3}
+
+\clearpage
+\input{appendix}
+
+\end{document}

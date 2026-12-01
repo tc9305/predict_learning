@@ -1,0 +1,178 @@
+% ============================================================
+% Problem 3 section of the combined HW3 report.
+% Included from HW3/report/main.tex via \input{problem3}.
+% Numbers: HW3/practice/p3_mine.py (p3_mine_output.txt) and p3_checks.py (p3_checks_output.txt).
+% ============================================================
+
+\section*{Problem 3: RBF and MLP networks for univariate regression}
+
+\subsection*{Data and evaluation}
+I repeated the textbook example with its synthetic data: $x$ uniform on $[0, 1]$ and
+$y = \sin^2(2\pi x) + \xi$ with Gaussian noise $\xi$ of standard deviation 0.1. I drew one training set of $n = 30$
+samples (seed 0), saved it in \texttt{data/sine2\_train.csv}, and fitted both networks to it with
+$m = 2, 5, 10, 15, 20$ and $25$ hidden units. To measure how close a fitted model $f$ is to the truth, I use its
+prediction risk, the mean squared difference between $f$ and the noise-free target $\sin^2(2\pi x)$ on a grid of
+2001 points with spacing 0.0005 over $[0, 1]$. The textbook example judges the fits by eye; the risk puts a number on the same comparison.
+Since one training set can favour one network by chance, I repeated both experiments on 20 independent training sets
+(Appendix, Check~3).
+
+\subsection*{(a) RBF network}
+The RBF network of the course is
+\[
+  f_m(x) = w_0 + \sum_{j=1}^{m} w_j \exp\!\left( -\frac{(x - v_j)^2}{2\alpha_j^2} \right),
+\]
+with Gaussian basis functions of center $v_j$ and width $\alpha_j$. Following the textbook example, $m$ is the only
+user-defined parameter, and I trained the network in the non-adaptive way of the course:
+\begin{enumerate}
+  \item \textbf{Centers.} Batch GLA (the generalized Lloyd algorithm, i.e.\ $k$-means) clusters the 30 $x$-values into
+        $m$ groups, and the group means become the centers $v_j$. This step uses the $x$-values and ignores $y$.
+  \item \textbf{Widths.} $\alpha_j = \gamma r_j$, where $r_j = \min_{k \ne j} |v_k - v_j|$ is the distance to the
+        closest other center and $\gamma$ controls the overlap of neighbouring basis functions within the range
+        $1 \le \gamma \le 3$ given in the course.
+  \item \textbf{Choice of $\gamma$.} As the textbook example prescribes, the width parameter comes from internal
+        cross-validation. I tried nine values of $\gamma$ from 1 to 3 in steps of 0.25 and kept the one with the lowest
+        leave-one-out error.
+  \item \textbf{Weights.} With centers and widths fixed, the model is linear in $w_0, \ldots, w_m$, and least squares
+        gives the weights.
+\end{enumerate}
+I used leave-one-out instead of five-fold cross-validation because at $m = 25$ the network has 26 weights and a
+five-fold split leaves 24 training samples, too few for a unique least-squares fit.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{p3_rbf_fits.png}
+  \caption{RBF networks fitted to the same 30 training samples. Solid: true function; dashed: estimate; triangles:
+  RBF centers. The panel title gives the prediction risk. For $m = 25$ the estimate leaves the plotted range.}
+  \label{fig:p3rbf}
+\end{figure}
+
+Figure~\ref{fig:p3rbf} and the left half of Table~\ref{tab:p3main} show the results. With two basis functions the
+network underfits: two Gaussians form a single arch and miss both peaks (risk 0.1236). With $m = 5$ and $m = 10$ the
+estimate follows the target, and $m = 10$ gives the lowest risk on this training set (0.0071). From $m = 15$ on the
+network overfits. GLA puts the centers where the data are dense, and with many centers some of them end up next to
+each other, so $r_j$ and with it the width shrink. At $m = 20$ and $m = 25$ the smallest width drops to 0.0002. These
+basis functions cover a single training point, and the estimate swings between neighbouring points. The training MSE
+falls from 0.0728 at $m = 2$ to 0.0009 at $m = 25$ while the risk climbs back to 0.4172. The leave-one-out error
+follows the risk and reaches 70.9 at $m = 25$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Results on the training set of Figures~\ref{fig:p3rbf} and~\ref{fig:p3mlp}. $\gamma$: selected overlap
+parameter; LOO: leave-one-out MSE at that $\gamma$; train: training MSE; risk: prediction risk.}
+\label{tab:p3main}
+\begin{tabular}{r rrrr r @{\hspace{2.5em}} rr}
+\toprule
+ & \multicolumn{5}{c}{(a) RBF network} & \multicolumn{2}{c}{(b) MLP network} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+$m$ & $\gamma$ & min $\alpha_j$ & LOO & train & risk & train & risk \\
+\midrule
+2  & 3.00 & 1.7569 & 0.0868  & 0.0728 & 0.1236 & 0.0488 & 0.0899 \\
+5  & 1.50 & 0.1786 & 0.0157  & 0.0100 & 0.0101 & 0.0035 & 0.0083 \\
+10 & 2.00 & 0.0175 & 0.0077  & 0.0035 & 0.0071 & 0.0036 & 0.0082 \\
+15 & 1.75 & 0.0045 & 0.0076  & 0.0019 & 0.0108 & 0.0033 & 0.0088 \\
+20 & 1.50 & 0.0002 & 0.0425  & 0.0015 & 0.1205 & 0.0038 & 0.0090 \\
+25 & 1.00 & 0.0002 & 70.9133 & 0.0009 & 0.4172 & 0.0036 & 0.0086 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{(b) MLP network}
+The MLP of the course with one input is
+\[
+  f(x) = w_0 + \sum_{j=1}^{m} w_j\, s(v_{0j} + u\, v_{1j}), \qquad s(t) = \frac{1}{1 + e^{-t}},
+\]
+where $u$ is the input after scaling to zero mean and unit variance over the training set. The textbook example trains
+this network by standard backpropagation, aiming at a thorough minimization of the training MSE, with $m$ as the only
+complexity parameter. I followed the practical rules of the course:
+\begin{itemize}
+  \item on-line backpropagation for the squared loss (the rules of Problem~2 with a linear output), with the momentum
+        term $\mu\,\Delta w(k)$, $\mu = 0.9$;
+  \item a learning rate that decreases from 0.05 to 0.001, $\gamma_k = 0.05\,(0.001/0.05)^{k/k_{\max}}$;
+  \item small initial weights drawn from the uniform distribution on $[-0.5, 0.5]$;
+  \item 30000 epochs, with the 30 samples presented in a new random order in each epoch;
+  \item ten random initial weight vectors for each $m$, keeping the network with the lowest training MSE.
+\end{itemize}
+I held these settings fixed for every $m$, since the stopping rule and the initial weights also act as complexity
+controls.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{p3_mlp_fits.png}
+  \caption{MLP networks fitted to the same 30 training samples as in Figure~\ref{fig:p3rbf}. Solid: true function;
+  dashed: estimate.}
+  \label{fig:p3mlp}
+\end{figure}
+
+Figure~\ref{fig:p3mlp} and the right half of Table~\ref{tab:p3main} show the results. The network with two hidden
+units underfits (risk 0.0899): two sigmoids form one step up and one step down and flatten the middle of the curve.
+From $m = 5$ to $m = 25$ the training MSE stays between 0.0033 and 0.0038 and the risk between 0.0082 and 0.0090, and
+the five estimates look alike. Extra hidden units do not lead to overfitting, which matches the textbook's observation
+for this example. At $m = 25$ the network has $3m + 1 = 76$ parameters for 30 samples, yet its training MSE stays at
+0.0036, four times the 0.0009 of the RBF network with the same $m$.
+
+\subsection*{Comparison of the two networks}
+Figure~\ref{fig:p3cmp} and Table~\ref{tab:p3sets} summarize the 20 training sets. The median MLP risk lies between
+0.0058 and 0.0064 for every $m$ from 5 to 25. The median RBF risk is lowest at $m = 5$ (0.0052, against 0.0063 for
+the MLP) and rises to 0.3697 at $m = 25$. Across the 20 sets, the lowest RBF risk occurs at $m = 5$ in 10 sets and at
+$m = 10$ in the other 10. The lowest MLP risk is spread over all $m$ from 5 to 25, so the choice of $m$ matters little
+for the MLP once $m \ge 5$. In the upper tail the RBF network degrades fast: its 90th-percentile risk reaches 1.88 at
+$m = 20$ and 76.2 at $m = 25$, while the MLP stays at or below 0.0265 for $m \ge 5$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{p3_risk_vs_m.png}
+  \caption{Prediction risk against the number of hidden units over 20 training sets of $n = 30$. Lines: median; bands:
+  10th to 90th percentile. Log scale.}
+  \label{fig:p3cmp}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Prediction risk over 20 independent training sets of $n = 30$. p50, p90: median and 90th percentile.}
+\label{tab:p3sets}
+\begin{tabular}{r rr rrr}
+\toprule
+ & \multicolumn{2}{c}{(a) RBF network} & \multicolumn{3}{c}{(b) MLP network} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+$m$ & p50 & p90 & p50 & p90 & max \\
+\midrule
+2  & 0.1270 & 0.1352  & 0.0829 & 0.1144 & 0.1177 \\
+5  & 0.0052 & 0.0535  & 0.0063 & 0.0265 & 0.1120 \\
+10 & 0.0085 & 0.0272  & 0.0064 & 0.0169 & 0.1144 \\
+15 & 0.0167 & 0.2848  & 0.0058 & 0.0181 & 0.1147 \\
+20 & 0.1076 & 1.8804  & 0.0061 & 0.0199 & 0.1147 \\
+25 & 0.3697 & 76.1581 & 0.0064 & 0.0151 & 0.1153 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The MLP maximum stays between 0.112 and 0.115 for every $m \ge 5$, the level of the two-unit network. These maxima do
+not come from one hard training set. Data set 14 gives the maximum at $m = 5$ (0.1120), and on the same set the MLP
+reaches 0.0027 to 0.0029 at $m = 10$, 15 and 20.
+
+\paragraph{Sensitivity to the random start.}
+Both networks start from random values: GLA from centers drawn at random, the MLP from random weights. On the main
+training set I trained each network ten times per $m$ (Appendix, Check~3); the risk ranges are
+\begin{center}\small
+\begin{tabular}{r cc}
+\toprule
+$m$ & RBF, 10 GLA starts (min / median / max) & MLP, 10 initial weights (min / median / max) \\
+\midrule
+5  & 0.0061 / 0.0076 / 0.0141 & 0.0083 / 0.0085 / 0.1304 \\
+25 & 0.0305 / 0.5115 / 3.8551 & 0.0086 / 0.0088 / 0.0092 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The random start affects the two networks in opposite ways. At $m = 25$ the RBF risk spans two orders of magnitude,
+because each start packs centers at different places. At $m = 5$ one of the ten MLP runs ends with risk 0.1304, close
+to the two-unit network, while the median run reaches 0.0085. Such a run stops with a higher training MSE, so keeping
+the run with the lowest training MSE discards it.
+
+\subsection*{Conclusion}
+Both networks underfit with two hidden units and approximate the target well with five or ten. They differ as $m$
+grows. The RBF network overfits from $m = 15$ on, because its local basis functions narrow as the centers crowd
+together, and at $m = 25$ its median risk over 20 training sets is 0.3697. The MLP keeps a median risk between 0.0058
+and 0.0064 up to $m = 25$. For the MLP, the number of hidden units is not the only complexity control: small initial
+weights, the decreasing learning rate and the finite number of epochs keep the fit away from the training noise. For
+the RBF network, with its widths tied to the spacing of the centers, $m$ needs to be chosen with care, and five to ten
+basis functions work best for 30 samples of this target.

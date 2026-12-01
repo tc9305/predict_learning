@@ -1,0 +1,38 @@
+seed  empty  Slavic    Romance   Germanic  Finnic    all4  Hung~Finnic
+   0      7  True      True      True      True      True  True
+   1      7  True      True      True      True      True  True
+   2      7  True      True      True      True      True  False
+   3      7  True      True      True      True      True  True
+   4      7  True      True      True      True      True  True
+   5      8  True      True      True      True      True  True
+   6      8  True      True      False     True      False False
+   7      7  True      True      True      True      True  True
+   8      7  True      True      True      True      True  True
+   9      8  True      True      True      True      True  False
+  10      7  True      True      True      True      True  True
+  11      7  True      True      True      True      True  True
+  12      7  True      True      True      True      True  True
+  13      7  True      True      True      True      True  True
+  14      7  True      True      True      True      True  False
+  15      8  True      True      True      True      True  True
+  16      7  True      True      True      True      True  True
+  17      8  True      True      True      True      True  True
+  18      7  True      True      True      True      True  True
+  19      8  True      True      True      True      True  True
+
+summary over 20 seeds
+  Slavic    connected: 20/20
+  Romance   connected: 20/20
+  Germanic  connected: 19/20
+  Finnic    connected: 20/20
+  all 4 groups connected: 19/20
+  Hungarian connected to Finnish/Estonian: 16/20
+  empty units: {7: 14, 8: 6}
+  distinct partitions (who shares a unit): 10; most common appears 7 times
+
+map for seed 6 (a group is split):
+empty units = 8
+Portuguese, Spanish                | French                             | -                                  | English, Norwegian, Dutch, Hungarian
+Italian                            | -                                  | -                                  | -                                 
+-                                  | -                                  | -                                  | Finnish, Estonian                 
+Swedish, Danish                    | German                             | -                                  | Polish, Czech, Slovakian, Croatian

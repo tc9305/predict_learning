@@ -1,0 +1,109 @@
+% ============================================================
+% Problem 2 section of the combined HW3 report.
+% Included from HW3/report/main.tex via \input{problem2}.
+% Numbers: HW3/practice/p2_checks.py (p2_checks_output.txt).
+% ============================================================
+
+\section*{Problem 2: Backpropagation with the log-likelihood loss}
+
+\subsection*{Network and loss}
+I use the notation of the course for an MLP with $d$ inputs and $m$ hidden units. For an input
+$\mathbf{x} = (x_0, x_1, \ldots, x_d)$ with $x_0 = 1$,
+\[
+  a_j = \sum_{i=0}^{d} x_i v_{ij}, \qquad z_j = g(a_j) \quad (j = 1, \ldots, m), \qquad z_0 = 1,
+\]
+where $g$ is the sigmoid $s(t) = 1/(1 + e^{-t})$ or $\tanh$. The regression network outputs
+$\hat y = \sum_{j=0}^{m} w_j z_j$ and minimizes the squared loss $L = \tfrac12 (\hat y - y)^2$.
+
+For two-class classification with labels $y \in \{0, 1\}$, the output estimates the posterior probability
+$P(y = 1 \mid \mathbf{x})$ and has to lie between 0 and 1. As the course prescribes for MLP classifiers, I give the
+network a sigmoid output unit:
+\[
+  b = \sum_{j=0}^{m} w_j z_j, \qquad \hat y = s(b).
+\]
+If $\hat y$ is the probability of class 1, a sample $(\mathbf{x}, y)$ occurs with probability
+$\hat y^{\,y} (1 - \hat y)^{1 - y}$. Its negative log-likelihood gives the cross-entropy loss of one sample,
+\[
+  L = -\bigl[\, y \ln \hat y + (1 - y) \ln (1 - \hat y) \,\bigr],
+\]
+and the empirical risk $R_{\text{emp}} = -\frac{1}{n} \sum_{k=1}^{n} \bigl[ y_k \ln \hat y_k + (1 - y_k)
+\ln(1 - \hat y_k) \bigr]$ averages this loss over the training samples. The derivation below treats one sample $k$, as
+in on-line backpropagation; the batch gradient is the average of these per-sample gradients.
+
+\subsection*{Output layer}
+The chain rule splits the derivative of the loss with respect to the output activation $b$ into two factors:
+\[
+  \frac{\partial L}{\partial \hat y} = -\frac{y}{\hat y} + \frac{1 - y}{1 - \hat y}
+    = \frac{\hat y - y}{\hat y (1 - \hat y)}, \qquad
+  \frac{\partial \hat y}{\partial b} = s'(b) = \hat y (1 - \hat y).
+\]
+Their product is the output error signal
+\[
+  \delta_0 = \frac{\partial L}{\partial b} = \frac{\hat y - y}{\hat y (1 - \hat y)} \cdot \hat y (1 - \hat y)
+    = \hat y - y.
+\]
+The factor $\hat y(1 - \hat y)$ cancels. Since $\partial b / \partial w_j = z_j$, the gradient for the output weights
+is $\partial L / \partial w_j = \delta_0 z_j$ for $j = 0, \ldots, m$.
+
+\subsection*{Hidden layer}
+A hidden weight $v_{ij}$ reaches the loss through $a_j$, $z_j$ and $b$:
+\[
+  \frac{\partial L}{\partial v_{ij}}
+    = \frac{\partial L}{\partial b}\,\frac{\partial b}{\partial z_j}\,\frac{\partial z_j}{\partial a_j}\,
+      \frac{\partial a_j}{\partial v_{ij}}
+    = \delta_0 \, w_j \, g'(a_j) \, x_i .
+\]
+I define the hidden error signal $\delta_{1j} = \delta_0\, g'(a_j)\, w_j$, so that
+$\partial L / \partial v_{ij} = \delta_{1j} x_i$. For sigmoid hidden units, $g'(a_j) = z_j (1 - z_j)$.
+
+\subsection*{Weight updating rules}
+With the stochastic approximation step of the course and learning rate $\gamma_k$, the presentation of sample
+$(\mathbf{x}(k), y(k))$ leads to the following algorithm.
+\begin{enumerate}
+  \item \textbf{Forward pass:}
+        \[
+          a_j(k) = \sum_{i=0}^{d} x_i(k)\, v_{ij}(k), \quad z_j(k) = g(a_j(k)), \quad z_0(k) = 1;
+        \]
+        \[
+          b(k) = \sum_{j=0}^{m} w_j(k)\, z_j(k), \quad \hat y(k) = s(b(k)).
+        \]
+  \item \textbf{Backward pass:} $\delta_0(k) = \hat y(k) - y(k)$ and
+        $\delta_{1j}(k) = \delta_0(k)\, g'(a_j(k))\, w_j(k)$ for $j = 1, \ldots, m$.
+  \item \textbf{Updates:}
+        \[
+          w_j(k+1) = w_j(k) - \gamma_k\, \delta_0(k)\, z_j(k), \quad j = 0, \ldots, m;
+        \]
+        \[
+          v_{ij}(k+1) = v_{ij}(k) - \gamma_k\, \delta_{1j}(k)\, x_i(k), \quad i = 0, \ldots, d, \; j = 1, \ldots, m.
+        \]
+\end{enumerate}
+The hidden error signal uses the output weights $w_j(k)$ before their update, which is the exact gradient of the
+loss at step $k$.
+
+\subsection*{Comparison with the squared loss}
+These rules match the backpropagation rules of the regression network term by term: there, too,
+$\delta_0 = \hat y - y$, $\delta_{1j} = \delta_0 g'(a_j) w_j$, and the same updates follow. The log-likelihood loss
+leaves the backward pass unchanged and alters the forward pass, where $\hat y = s(b)$ replaces the linear output.
+
+The size of the correction for a wrong output depends on the loss. With a sigmoid output and the
+squared loss, the output error signal becomes $(\hat y - y)\,\hat y (1 - \hat y)$, which vanishes when the output
+saturates near 0 or 1. For a class-1 sample with $\hat y = 0.001$, the squared loss gives $\delta_0 = -0.000998$ and
+the log-likelihood loss gives $-0.999$ (Appendix, Check~2). When the output sits near the wrong class, the squared
+loss gives a weak correction and the log-likelihood loss a full-size one.
+
+\subsection*{Extension to $J$ classes}
+For $J$ classes with 1-of-$J$ target coding $(y_1, \ldots, y_J)$, the network has outputs
+$b_q = \sum_{j=0}^{m} w_{jq} z_j$ and $\hat y_q = e^{b_q} / \sum_{r=1}^{J} e^{b_r}$, so the $J$ estimated
+probabilities sum to 1. The loss $L = -\sum_{q=1}^{J} y_q \ln \hat y_q$ and the same steps give
+\[
+  \delta_{0q} = \hat y_q - y_q, \qquad \delta_{1j} = g'(a_j) \sum_{q=1}^{J} \delta_{0q}\, w_{jq},
+\]
+with updates $w_{jq}(k+1) = w_{jq}(k) - \gamma_k \delta_{0q}(k) z_j(k)$ and
+$v_{ij}(k+1) = v_{ij}(k) - \gamma_k \delta_{1j}(k) x_i(k)$. A hidden unit feeds all $J$ outputs, so its error signal
+sums the $J$ output errors weighted by its connections to them.
+
+\subsection*{Numerical check}
+I compared these formulas with central finite differences ($h = 10^{-6}$) on a network with three inputs and four
+sigmoid hidden units and random weights (Appendix, Check~2). The largest absolute difference between the
+backpropagation gradients and the finite-difference gradients is $2.49 \times 10^{-10}$ for the two-class network and
+$1.69 \times 10^{-10}$ for a three-class network.

@@ -1,0 +1,29 @@
+data shape: (17, 270)
+
+language    nearest     d2   2nd         d2   mean d2
+English     Norwegian    22  Danish       26    38.6
+Norwegian   Danish       10  Dutch        21    36.6
+Polish      Croatian     16  Slovakian    17    40.4
+Czech       Slovakian     2  Croatian     13    39.2
+Slovakian   Czech         2  Croatian     11    39.1
+Croatian    Slovakian    11  Czech        13    38.8
+Portuguese  Spanish      13  Italian      19    41.2
+French      Italian      18  Spanish      24    40.1
+Spanish     Portuguese   13  Italian      22    40.4
+Italian     French       18  Portuguese   19    41.2
+Swedish     Danish       16  German       22    39.2
+Danish      Norwegian    10  Swedish      16    36.6
+Finnish     Estonian     12  Croatian     38    39.9
+Estonian    Finnish      12  German       37    40.8
+Dutch       Norwegian    21  Swedish      23    37.5
+German      Swedish      22  Danish       26    39.6
+Hungarian   Polish       44  Croatian     44    49.6
+
+final alpha = 0.150, seed = 0
+empty units = 7
+Portuguese, Spanish, Italian       | -                                  | English                            | Norwegian, Swedish, Danish, Dutch 
+French                             | -                                  | -                                  | German                            
+-                                  | -                                  | -                                  | -                                 
+Finnish, Estonian                  | Hungarian                          | Polish                             | Czech, Slovakian, Croatian        
+
+saved practice/p1_som_map.png

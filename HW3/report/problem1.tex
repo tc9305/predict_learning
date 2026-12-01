@@ -1,0 +1,118 @@
+% ============================================================
+% Problem 1 section of the combined HW3 report.
+% Included from HW3/report/main.tex via \input{problem1}.
+% Numbers: HW3/practice/p1_mine.py (p1_mine_output.txt) and p1_checks.py (p1_checks_output.txt).
+% ============================================================
+
+\section*{Problem 1: SOM clustering of European languages}
+
+\subsection*{Data and encoding}
+The data set describes 17 European languages (English, Norwegian, Polish, Czech, Slovakian, Croatian, Portuguese,
+French, Spanish, Italian, Swedish, Danish, Finnish, Estonian, Dutch, German and Hungarian) by ten words for body parts:
+skin, head, ear, eye, nose, mouth, tooth, tongue, neck and heart. The file \texttt{euro\_lang.csv} encodes each word
+the way the textbook encodes number words. The first three letters of a word, regardless of their order, set three
+entries of a 27-dimensional binary vector to 1; the 27 entries stand for a blank symbol and the letters a to z. For
+example, the English ``skin'' sets the entries for i, k and s. Concatenating the ten word vectors gives one
+270-dimensional binary vector per language. I decoded every vector back to letters to confirm this format; no word
+uses the blank entry.
+
+For binary vectors, the squared Euclidean distance counts the entries in which two vectors differ, that is, the
+letters that appear in one language's word but not in the other's. Table~\ref{tab:p1dist} lists the nearest
+neighbour of each language.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Nearest neighbour of each language in the 270-dimensional input space. $d^2$: squared Euclidean distance
+(number of differing letters); mean $d^2$: average over the other 16 languages.}
+\label{tab:p1dist}
+\begin{tabular}{l l r r @{\hspace{2.5em}} l l r r}
+\toprule
+Language & Nearest & $d^2$ & mean $d^2$ & Language & Nearest & $d^2$ & mean $d^2$ \\
+\midrule
+Czech      & Slovakian  & 2  & 39.2 & Italian   & French     & 18 & 41.2 \\
+Slovakian  & Czech      & 2  & 39.1 & Norwegian & Danish     & 10 & 36.6 \\
+Croatian   & Slovakian  & 11 & 38.8 & Danish    & Norwegian  & 10 & 36.6 \\
+Polish     & Croatian   & 16 & 40.4 & Swedish   & Danish     & 16 & 39.2 \\
+Portuguese & Spanish    & 13 & 41.2 & Dutch     & Norwegian  & 21 & 37.5 \\
+Spanish    & Portuguese & 13 & 40.4 & German    & Swedish    & 22 & 39.6 \\
+French     & Italian    & 18 & 40.1 & English   & Norwegian  & 22 & 38.6 \\
+Finnish    & Estonian   & 12 & 39.9 & Hungarian & Polish     & 44 & 49.6 \\
+Estonian   & Finnish    & 12 & 40.8 &           &            &    &      \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sixteen of the 17 languages have their nearest neighbour in their own group: Slavic (Czech, Slovakian, Croatian,
+Polish), Romance (Portuguese, Spanish, French, Italian), Germanic (Norwegian, Danish, Swedish, Dutch, German,
+English) or Finnic (Finnish, Estonian). Czech and Slovakian differ in one word (``skin''). Hungarian is the most
+isolated language: its mean squared distance to the others is 49.6, while the other 16 languages range from 36.6 to
+41.2, and its nearest neighbours, Polish and Croatian, both lie 44 letters away. Hungarian belongs to the
+Finno-Ugric family together with Finnish and Estonian, but this word set does not place it close to them.
+
+\subsection*{Batch SOM}
+I used the batch SOM algorithm of the course with the settings of the textbook's language study: a two-dimensional
+map of $4 \times 4 = 16$ units, Euclidean distance in the input space, a neighbourhood width that shrinks from 1 to
+0.15, and 70 iterations. The units sit on a grid in the map space with coordinates
+$\mathbf{z}_j \in \{0, 0.25, 0.5, 0.75\}^2$. Each iteration has two steps:
+\begin{enumerate}
+  \item \textbf{Projection.} Each language $\mathbf{x}_i$ goes to the unit with the nearest center,
+        $\hat{\mathbf{z}}_i = \mathbf{z}_{j^*}$ with $j^* = \arg\min_j \lVert \mathbf{c}_j - \mathbf{x}_i \rVert^2$.
+  \item \textbf{Kernel smoothing.} Each center becomes a weighted mean of all languages, with weights that decay with
+        the distance on the map:
+        \[
+          \mathbf{c}_j = \frac{\sum_{i} \mathbf{x}_i\, K_\alpha(\mathbf{z}_j, \hat{\mathbf{z}}_i)}
+                              {\sum_{i} K_\alpha(\mathbf{z}_j, \hat{\mathbf{z}}_i)}, \qquad
+          K_\alpha(\mathbf{z}, \mathbf{z}') = \exp\!\left(-\frac{\lVert \mathbf{z} - \mathbf{z}' \rVert^2}{2\alpha^2}\right).
+        \]
+\end{enumerate}
+The width follows an exponential decrease, $\alpha(k) = \alpha_{\text{initial}}
+(\alpha_{\text{final}}/\alpha_{\text{initial}})^{k/k_{\max}}$ with $\alpha_{\text{initial}} = 1$,
+$\alpha_{\text{final}} = 0.15$, $k = 1, \ldots, k_{\max}$ and $k_{\max} = 70$. With $\alpha = 1$ every unit averages
+over almost all languages, so the map first settles its orientation; with $\alpha = 0.15$ a unit draws on its own
+languages and those of its direct neighbours. Neither the assignment nor the textbook fixes the initial centers. I set
+them to 16 languages drawn at random (seed 0) and checked the effect of this choice with 20 seeds.
+
+\subsection*{Result}
+Figure~\ref{fig:p1map} shows the trained map. Each of the four groups occupies a corner. Portuguese, Spanish and
+Italian share the top-left unit with French below them. Norwegian, Swedish, Danish and Dutch share the top-right
+unit with German below, and English has its own unit next to them. Czech, Slovakian and Croatian share the
+bottom-right unit next to Polish, and Finnish and Estonian take the bottom-left corner. Hungarian lies between
+Finnish/Estonian and Polish. Seven of the 16 units hold no language, among them the whole third row, which separates
+the Romance and Germanic groups from the Finnic and Slavic groups.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\linewidth]{p1_som_map.png}
+  \caption{Trained $4 \times 4$ batch SOM (seed 0). Units are colored by the language group of their members; gray
+  units hold no language.}
+  \label{fig:p1map}
+\end{figure}
+
+The kernel smoothing explains the empty units. It pulls the centers of neighbouring units toward each other, so a unit
+between two groups ends up with a center between them, and no language lies nearest to it. The 17 languages form
+about five groups in the input space, and the map spends its remaining units on the gaps between them.
+
+\paragraph{Stability over initial centers.}
+To check whether the map depends on the random initial centers, I trained the same SOM with 20 seeds (Appendix,
+Check~1). I call a language group connected when the units holding its members link up through units that share a
+side or a corner. The Slavic, Romance and Finnic groups stay connected in all 20 runs and the Germanic group in 19. In
+the remaining run (seed 6), Norwegian leaves Swedish and Danish and shares a unit with English, Dutch and Hungarian.
+Hungarian is connected to Finnish and Estonian in 16 runs. Seven units stay empty in 14 runs and eight in the other
+6. The exact assignment of languages to units varies more: the 20 runs give 10 different assignments, and the most
+common one appears 7 times.
+
+\subsection*{Discussion}
+The map reproduces the grouping that the textbook obtains from the number words one to ten: Slavic, Romance and
+Germanic clusters, Finnish together with Estonian, English in a unit of its own beside the Nordic languages, and
+Hungarian next to Finnish and Estonian. A second stable word set therefore leads to the same picture, as the textbook
+reports for its body-part words. One difference concerns Dutch, which shares a unit with the Nordic languages
+instead of German.
+
+The map shows which groups are neighbours but distorts large distances. In the input space Hungarian is 44 letters
+away from its nearest neighbours, farther than any other language from its own nearest neighbour, yet the map places
+it next to Finnish and Estonian in 16 of 20 runs. The four groups take the four corners, and Hungarian, which is far
+from all of them, lands on a free edge unit. Its position next to the Finnic group says little about Hungarian and
+Finnish having similar words. I read the map at the level of stable groups and their neighbours, and I do not read
+meaning into which languages share a unit, since that assignment changes with the initial centers. The encoding
+compares spelling instead of pronunciation and keeps the first three letters of each word, so the distances measure a
+rough lexical similarity.

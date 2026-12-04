@@ -1,0 +1,291 @@
+test run started 2026-12-04T11:48:11
+PREREGISTRATION.md sha256 d5dbc584e18393bbb3f2c50dad8bc6be0f59d0745b1c01ef6b1648ae232c24ee (modified 2026-12-04T11:46:53)
+frozen_config.json sha256 d80c851d2060d0a91a753b3b4e240c95e11041ed4af9cc2f657a8bc35f42c05f (frozen_at 2026-12-04T11:45:58)
+
+== Training windows for monthly retraining (rows, first and last training timestamp)
+expanding month  7: n= 4872  2017-12-08 00:00:00 .. 2018-06-30 23:00:00
+expanding month  8: n= 5616  2017-12-08 00:00:00 .. 2018-07-31 23:00:00
+expanding month  9: n= 6360  2017-12-08 00:00:00 .. 2018-08-31 23:00:00
+expanding month 10: n= 6984  2017-12-08 00:00:00 .. 2018-09-29 23:00:00
+expanding month 11: n= 7649  2017-12-08 00:00:00 .. 2018-10-31 23:00:00
+sliding   month  7: n= 4152  2018-01-07 00:00:00 .. 2018-06-30 23:00:00
+sliding   month  8: n= 4152  2018-02-07 00:00:00 .. 2018-07-31 23:00:00
+sliding   month  9: n= 4152  2018-03-10 00:00:00 .. 2018-08-31 23:00:00
+sliding   month 10: n= 4152  2018-04-05 00:00:00 .. 2018-09-29 23:00:00
+sliding   month 11: n= 4152  2018-05-03 17:00:00 .. 2018-10-31 23:00:00
+
+== T1 overall test metrics (n=3425, mean rentals 927.4; lag_1 naive MAE 228.72)
+        model scenario    scheme    MAE  MAE_sd   RMSE  RMSE_sd  signed  n_seeds  rel_MAE  ratio_lag1
+  naive_lag_1        -         - 228.72     NaN 329.76      NaN   -2.45        1     0.25        1.00
+naive_lag_168        -         - 343.76     NaN 581.76      NaN  -45.70        1     0.37        1.50
+ naive_lag_24        -         - 293.76     NaN 504.75      NaN  -66.79        1     0.32        1.28
+          KNN       E1 expanding 138.40     NaN 219.07      NaN    6.26        1     0.15        0.61
+          KNN       E1    frozen 150.97     NaN 233.88      NaN   -1.53        1     0.16        0.66
+          KNN       E1   sliding 139.25     NaN 220.42      NaN   17.07        1     0.15        0.61
+          KNN       E2 expanding 156.59     NaN 235.47      NaN   -6.32        1     0.17        0.68
+          KNN       E2    frozen 165.84     NaN 241.23      NaN  -25.79        1     0.18        0.73
+          KNN       E2   sliding 163.01     NaN 238.74      NaN    8.55        1     0.18        0.71
+          KNN       E3 expanding 155.81     NaN 233.81      NaN    0.74        1     0.17        0.68
+          KNN       E3    frozen 160.80     NaN 235.05      NaN  -16.03        1     0.17        0.70
+          KNN       E3   sliding 161.39     NaN 237.28      NaN   14.01        1     0.17        0.71
+           RF       E1 expanding  90.42    0.36 148.46     0.70    6.89        3     0.10        0.40
+           RF       E1    frozen 101.39    0.17 158.96     0.68   11.62        3     0.11        0.44
+           RF       E1   sliding  95.87    0.40 154.80     0.79    9.36        3     0.10        0.42
+           RF       E2 expanding  92.54    1.08 149.47     1.25   11.73        3     0.10        0.40
+           RF       E2    frozen 109.27    0.42 174.24     0.20   18.41        3     0.12        0.48
+           RF       E2   sliding  96.49    0.79 153.20     1.27   19.91        3     0.10        0.42
+           RF       E3 expanding  91.48    0.16 147.24     0.28   12.74        3     0.10        0.40
+           RF       E3    frozen 106.41    0.39 163.80     0.56   14.15        3     0.11        0.47
+           RF       E3   sliding  96.86    0.48 152.73     0.33   22.22        3     0.10        0.42
+        Ridge       E1 expanding 182.23     NaN 273.21      NaN  -11.32        1     0.20        0.80
+        Ridge       E1    frozen 185.29     NaN 274.86      NaN   -4.35        1     0.20        0.81
+        Ridge       E1   sliding 181.53     NaN 272.91      NaN   -7.45        1     0.20        0.79
+        Ridge       E2 expanding 186.78     NaN 270.72      NaN   -2.28        1     0.20        0.82
+        Ridge       E2    frozen 194.53     NaN 274.19      NaN   19.93        1     0.21        0.85
+        Ridge       E2   sliding 191.29     NaN 272.51      NaN   14.45        1     0.21        0.84
+        Ridge       E3 expanding 186.64     NaN 270.56      NaN   -2.06        1     0.20        0.82
+        Ridge       E3    frozen 194.44     NaN 274.45      NaN   19.48        1     0.21        0.85
+        Ridge       E3   sliding 192.13     NaN 272.96      NaN   16.86        1     0.21        0.84
+
+== Monthly relative MAE (MAE / month mean rentals), X1/X6 models and naive
+month                               7     8     9     10    11
+model         scenario scheme                                 
+KNN           E1       expanding 0.154 0.159 0.141 0.147 0.144
+                       frozen    0.154 0.179 0.170 0.151 0.162
+                       sliding   0.153 0.159 0.138 0.143 0.162
+              E2       expanding 0.191 0.178 0.154 0.144 0.177
+                       frozen    0.185 0.209 0.170 0.149 0.182
+                       sliding   0.193 0.183 0.157 0.155 0.196
+              E3       expanding 0.189 0.175 0.155 0.141 0.181
+                       frozen    0.177 0.196 0.168 0.143 0.186
+                       sliding   0.192 0.179 0.152 0.152 0.201
+RF            E1       expanding 0.107 0.108 0.097 0.086 0.084
+                       frozen    0.111 0.128 0.111 0.094 0.100
+                       sliding   0.106 0.108 0.100 0.091 0.115
+              E2       expanding 0.129 0.102 0.093 0.083 0.084
+                       frozen    0.125 0.145 0.113 0.100 0.101
+                       sliding   0.127 0.101 0.097 0.083 0.112
+              E3       expanding 0.125 0.103 0.093 0.081 0.084
+                       frozen    0.119 0.141 0.112 0.096 0.102
+                       sliding   0.124 0.102 0.097 0.082 0.118
+Ridge         E1       expanding 0.195 0.191 0.189 0.194 0.221
+                       frozen    0.197 0.196 0.191 0.199 0.223
+                       sliding   0.195 0.190 0.185 0.192 0.226
+              E2       expanding 0.211 0.199 0.187 0.191 0.225
+                       frozen    0.219 0.225 0.192 0.193 0.222
+                       sliding   0.210 0.196 0.184 0.193 0.264
+              E3       expanding 0.210 0.199 0.186 0.190 0.227
+                       frozen    0.218 0.225 0.192 0.192 0.224
+                       sliding   0.210 0.196 0.184 0.193 0.272
+naive_lag_1   -        -         0.241 0.246 0.235 0.253 0.265
+naive_lag_168 -        -         0.358 0.312 0.412 0.357 0.430
+naive_lag_24  -        -         0.274 0.298 0.335 0.355 0.332
+
+Monthly MAE (raw):
+month                               7     8     9     10    11
+model         scenario scheme                                 
+KNN           E1       expanding 152.0 138.9 152.5 143.6 103.2
+                       frozen    151.8 156.6 183.0 147.5 116.2
+                       sliding   151.2 139.0 148.8 139.5 116.2
+              E2       expanding 188.5 155.8 166.5 141.2 127.2
+                       frozen    182.4 183.2 183.1 145.8 130.9
+                       sliding   190.7 160.1 169.2 151.2 140.8
+              E3       expanding 186.4 153.7 167.2 138.4 130.0
+                       frozen    175.0 172.0 180.9 140.2 133.3
+                       sliding   189.8 156.9 164.4 148.5 144.2
+RF            E1       expanding 105.9  94.9 104.5  84.5  60.0
+                       frozen    109.8 112.4 119.4  91.6  71.8
+                       sliding   104.9  94.4 108.1  88.9  82.6
+              E2       expanding 127.6  89.8  99.9  81.2  60.1
+                       frozen    123.3 127.3 122.1  97.4  72.4
+                       sliding   125.3  88.8 104.7  80.7  80.4
+              E3       expanding 123.6  89.8 100.0  79.6  60.5
+                       frozen    117.4 123.6 120.7  94.0  73.0
+                       sliding   122.9  89.1 105.1  80.2  85.0
+Ridge         E1       expanding 192.4 167.2 204.2 189.8 158.8
+                       frozen    194.6 171.6 206.6 194.6 160.3
+                       sliding   192.2 166.9 199.9 187.5 162.3
+              E2       expanding 207.9 174.7 201.9 187.1 161.6
+                       frozen    216.1 197.5 207.8 188.7 159.6
+                       sliding   207.7 172.2 199.1 188.7 189.5
+              E3       expanding 207.5 174.2 201.1 186.3 163.4
+                       frozen    215.6 197.5 206.9 187.9 161.3
+                       sliding   207.4 171.7 198.4 188.9 195.4
+naive_lag_1   -        -         237.6 215.4 253.3 247.8 190.6
+naive_lag_168 -        -         353.8 273.4 445.2 349.7 309.3
+naive_lag_24  -        -         270.3 260.8 361.1 347.4 238.6
+
+== T2 differences (positive = second one more accurate); 95% paired block bootstrap, 7-day blocks (ci7) and 1-day blocks (ci1)
+model         group      setting   diff  ci7_lo  ci7_hi  ci1_lo  ci1_hi
+Ridge  Gain_weather       frozen  -9.24  -17.52   -2.03  -12.80   -5.71
+Ridge    Gap_oracle       frozen   0.10   -0.46    0.63   -0.41    0.66
+Ridge  Gain_weather    expanding  -4.56  -10.48    0.78   -7.67   -1.23
+Ridge    Gap_oracle    expanding   0.14   -0.52    0.87   -0.43    0.77
+Ridge  Gain_weather      sliding  -9.75  -16.99   -2.35  -13.99   -5.47
+Ridge    Gap_oracle      sliding  -0.84   -2.16    0.49   -1.61    0.04
+Ridge   Drift_total           E1   3.07    0.30    5.52    1.33    4.71
+Ridge Drift_recency           E1   3.76    0.76    6.65    1.61    5.73
+Ridge    Drift_size           E1  -0.69   -2.26    1.02   -1.76    0.45
+Ridge   Drift_total           E2   7.75    2.75   12.61    4.99   10.15
+Ridge Drift_recency           E2   3.25   -6.25   11.73   -1.51    7.48
+Ridge    Drift_size           E2   4.50   -1.42   11.29    1.30    7.75
+Ridge   Drift_total           E3   7.79    2.77   12.73    4.99   10.31
+Ridge Drift_recency           E3   2.31   -7.82   11.52   -2.75    6.82
+Ridge    Drift_size           E3   5.48   -1.23   13.14    1.92    9.10
+  KNN  Gain_weather       frozen -14.86  -24.14   -5.17  -21.85   -7.94
+  KNN    Gap_oracle       frozen   5.04    0.52    9.42    1.33    8.94
+  KNN  Gain_weather    expanding -18.19  -27.13   -9.44  -24.76  -11.82
+  KNN    Gap_oracle    expanding   0.78   -3.61    5.22   -2.41    4.28
+  KNN  Gain_weather      sliding -23.76  -31.95  -15.17  -30.60  -16.86
+  KNN    Gap_oracle      sliding   1.63   -2.56    5.77   -1.62    4.90
+  KNN   Drift_total           E1  12.57    5.63   18.78    8.08   17.06
+  KNN Drift_recency           E1  11.72    4.56   18.34    5.59   17.56
+  KNN    Drift_size           E1   0.85   -2.56    4.51   -2.35    4.49
+  KNN   Drift_total           E2   9.24    1.45   16.98    2.90   14.87
+  KNN Drift_recency           E2   2.83   -6.48   12.02   -4.35    9.95
+  KNN    Drift_size           E2   6.42    2.67   10.59    1.86   10.19
+  KNN   Drift_total           E3   4.99   -2.92   12.45   -1.59   10.65
+  KNN Drift_recency           E3  -0.59  -10.26    9.12   -8.75    6.65
+  KNN    Drift_size           E3   5.58    1.07    9.87    1.70    9.21
+   RF  Gain_weather       frozen  -7.88  -11.42   -4.31  -10.66   -5.28
+   RF    Gap_oracle       frozen   2.87    1.38    4.40    1.51    4.06
+   RF  Gain_weather    expanding  -2.12   -8.33    2.82   -5.20    0.64
+   RF    Gap_oracle    expanding   1.07    0.11    2.12    0.12    1.95
+   RF  Gain_weather      sliding  -0.61   -7.08    4.39   -3.73    2.37
+   RF    Gap_oracle      sliding  -0.37   -1.84    0.89   -1.51    0.67
+   RF   Drift_total           E1  10.97    6.97   15.43    7.76   14.58
+   RF Drift_recency           E1   5.52    0.20   11.61    1.74    9.65
+   RF    Drift_size           E1   5.45    2.02    9.38    3.57    7.49
+   RF   Drift_total           E2  16.73    8.36   24.75   12.24   21.17
+   RF Drift_recency           E2  12.79    3.76   22.43    7.65   17.87
+   RF    Drift_size           E2   3.94    0.56    7.97    1.97    5.98
+   RF   Drift_total           E3  14.93    7.21   22.38   10.49   19.27
+   RF Drift_recency           E3   9.55    0.44   18.70    4.83   14.46
+   RF    Drift_size           E3   5.38    1.66    9.80    3.29    7.55
+   RF vs_lag1_naive    E2 frozen 119.44  103.75  135.89  106.21  132.96
+   RF vs_lag1_naive E2 expanding 136.17  120.29  153.72  122.67  150.24
+   RF vs_lag1_naive   E2 sliding 132.23  115.28  150.43  118.53  146.83
+
+== T3 ablation on E2, frozen, Full-E2 hyperparameters (diff = MAE(variant) - MAE(Full E2))
+model  variant    MAE  full_MAE   diff  ci7_lo  ci7_hi  ci1_lo  ci1_hi
+Ridge       -H 439.76    194.53 245.23  206.86  283.39  227.09  263.76
+Ridge       -T 199.39    194.53   4.86    3.11    6.66    3.56    6.35
+Ridge       -C 194.27    194.53  -0.26   -0.71    0.30   -0.77    0.33
+Ridge       -W 185.29    194.53  -9.24  -17.52   -2.03  -12.80   -5.71
+Ridge +Seasons 195.75    194.53   1.21    0.67    1.78    0.96    1.47
+   RF       -H 295.18    109.27 185.91  163.80  207.75  170.64  201.67
+   RF       -T 156.11    109.27  46.84   40.24   53.80   40.97   52.96
+   RF       -C 109.89    109.27   0.62    0.33    0.95    0.27    0.98
+   RF       -W 101.31    109.27  -7.96  -11.46   -4.41  -10.71   -5.35
+   RF +Seasons 108.74    109.27  -0.53   -1.00   -0.06   -0.79   -0.23
+
+== T4 slices (high-temperature threshold = training max 29.4)
+          model      slice         level    n  mean_y    MAE  rel_MAE   RMSE  signed
+   RF E2 frozen hour_group evening 17-19  429 1677.48 208.48     0.12 291.81  -38.89
+   RF E2 frozen hour_group   morning 7-9  429  995.81 182.88     0.18 267.43   69.28
+   RF E2 frozen hour_group     night 0-5  852  411.79  58.17     0.14  93.40   18.10
+   RF E2 frozen hour_group         other 1715  978.81  91.44     0.09 130.77   20.17
+   RF E2 frozen   day_type       holiday  120  913.19 125.36     0.14 219.30   52.65
+   RF E2 frozen   day_type       weekday 2352  946.98 112.29     0.12 182.08   10.85
+   RF E2 frozen   day_type       weekend  953  880.88  99.82     0.11 145.70   32.74
+   RF E2 frozen      month             7  744  987.18 123.25     0.12 191.94   42.89
+   RF E2 frozen      month             8  744  876.19 127.29     0.15 200.50   48.61
+   RF E2 frozen      month             9  624 1079.51 122.14     0.11 193.74   18.45
+   RF E2 frozen      month            10  665  978.46  97.37     0.10 155.58  -12.90
+   RF E2 frozen      month            11  648  718.70  72.37     0.10 104.98  -12.28
+   RF E2 frozen     precip           dry 3141  988.00 108.70     0.11 172.36   15.39
+   RF E2 frozen     precip        precip  284  257.23 115.61     0.45 193.81   51.76
+   RF E2 frozen        hot  temp <= 29.4 2868  894.83 103.80     0.12 166.98   12.30
+   RF E2 frozen        hot   temp > 29.4  557 1095.12 137.44     0.13 207.65   49.87
+RF E2 expanding hour_group evening 17-19  429 1677.48 187.85     0.11 278.90   -8.48
+RF E2 expanding hour_group   morning 7-9  429  995.81 108.99     0.11 155.09   10.14
+RF E2 expanding hour_group     night 0-5  852  411.79  41.31     0.10  63.94    1.38
+RF E2 expanding hour_group         other 1715  978.81  90.04     0.09 130.78   22.34
+RF E2 expanding   day_type       holiday  120  913.19 114.60     0.13 196.84   38.38
+RF E2 expanding   day_type       weekday 2352  946.98  95.05     0.10 154.45    7.37
+RF E2 expanding   day_type       weekend  953  880.88  83.57     0.09 128.59   19.16
+RF E2 expanding      month             7  744  987.18 127.56     0.13 191.08   49.03
+RF E2 expanding      month             8  744  876.19  89.81     0.10 145.39    8.82
+RF E2 expanding      month             9  624 1079.51  99.87     0.09 167.43   -0.71
+RF E2 expanding      month            10  665  978.46  81.19     0.08 129.84   -3.91
+RF E2 expanding      month            11  648  718.70  60.08     0.08  87.10    0.30
+RF E2 expanding     precip           dry 3141  988.00  91.69     0.09 146.08    9.09
+RF E2 expanding     precip        precip  284  257.23 102.00     0.40 182.86   41.03
+RF E2 expanding        hot  temp <= 29.4 2868  894.83  82.83     0.09 137.09    4.39
+RF E2 expanding        hot   temp > 29.4  557 1095.12 142.56     0.13 201.44   49.57
+    lag_1 naive hour_group evening 17-19  429 1677.48 430.84     0.26 530.23 -153.44
+    lag_1 naive hour_group   morning 7-9  429  995.81 500.97     0.50 598.23 -143.98
+    lag_1 naive hour_group     night 0-5  852  411.79 144.71     0.35 183.33  114.37
+    lag_1 naive hour_group         other 1715  978.81 151.79     0.16 201.55   12.68
+    lag_1 naive   day_type       holiday  120  913.19 151.62     0.17 192.91   -6.75
+    lag_1 naive   day_type       weekday 2352  946.98 266.73     0.28 378.30   -4.21
+    lag_1 naive   day_type       weekend  953  880.88 144.60     0.16 181.50    2.42
+    lag_1 naive      month             7  744  987.18 237.58     0.24 344.85   -0.24
+    lag_1 naive      month             8  744  876.19 215.42     0.25 305.90   -0.31
+    lag_1 naive      month             9  624 1079.51 253.29     0.23 357.40   -3.87
+    lag_1 naive      month            10  665  978.46 247.80     0.25 347.02   -6.15
+    lag_1 naive      month            11  648  718.70 190.56     0.27 290.16   -2.30
+    lag_1 naive     precip           dry 3141  988.00 239.79     0.24 339.44   -2.58
+    lag_1 naive     precip        precip  284  257.23 106.26     0.41 192.67   -1.10
+    lag_1 naive        hot  temp <= 29.4 2868  894.83 230.98     0.26 328.60    5.67
+    lag_1 naive        hot   temp > 29.4  557 1095.12 217.06     0.20 335.66  -44.28
+
+== RF precipitation slice by scenario
+   scheme scenario  level    n    MAE  signed
+   frozen       E1    dry 3141 100.11    8.15
+   frozen       E1 precip  284 115.62   49.88
+   frozen       E2    dry 3141 108.70   15.39
+   frozen       E2 precip  284 115.61   51.76
+   frozen       E3    dry 3141 105.91   11.42
+   frozen       E3 precip  284 111.94   44.29
+expanding       E1    dry 3141  89.08    3.85
+expanding       E1 precip  284 105.30   40.43
+expanding       E2    dry 3141  91.69    9.09
+expanding       E2 precip  284 102.00   41.03
+expanding       E3    dry 3141  90.66   11.00
+expanding       E3 precip  284 100.46   31.90
+
+== MAE by hour of day
+model  RF E2 expanding  RF E2 frozen  lag_1 naive
+Hour                                             
+0                 67.2          77.8        222.9
+1                 58.7          67.1        175.0
+2                 40.4          56.4        182.2
+3                 29.2          36.3        133.3
+4                 22.0          69.7        100.0
+5                 30.4          41.8         54.9
+6                 53.6          63.3        214.4
+7                124.3         136.4        409.6
+8                118.5         157.7        528.8
+9                 84.2         254.6        564.5
+10                81.4         107.2        207.1
+11                80.9          70.3         88.8
+12                83.0          78.9        112.9
+13                97.0          92.7         76.5
+14                93.8          88.5         70.2
+15                94.2          78.8        114.8
+16                98.9          88.9        163.3
+17               134.5         154.4        308.2
+18               273.9         306.8        570.7
+19               155.1         164.3        413.6
+20               102.4         107.7        176.2
+21               110.0         114.4         81.7
+22               103.2         115.7        160.7
+23                81.9          90.7        355.3
+
+== Hypothesis checks (definitions in PREREGISTRATION.md)
+H1 Ridge: Gain_weather(frozen) -9.24 [-17.52, -2.03], -4.99% of E1 MAE -> not supported
+H1 KNN  : Gain_weather(frozen) -14.86 [-24.14, -5.17], -9.84% of E1 MAE -> not supported
+H1 RF   : Gain_weather(frozen) -7.88 [-11.42, -4.31], -7.77% of E1 MAE -> not supported
+H2a relative drift E2: Ridge 4.0%, KNN 5.6%, RF 15.3% -> supported (RF vs Ridge)
+H2b Ridge: Drift_total(E2) +7.75 [+2.75, +12.61] -> supported
+H2b KNN  : Drift_total(E2) +9.24 [+1.45, +16.98] -> supported
+H2b RF   : Drift_total(E2) +16.73 [+8.36, +24.75] -> supported
+H3 Ridge: Gain_weather frozen -9.24 vs expanding -4.56 -> supported
+H3 KNN  : Gain_weather frozen -14.86 vs expanding -18.19 -> not supported
+H3 RF   : Gain_weather frozen -7.88 vs expanding -2.12 -> supported
+H4 Ridge: recency +3.25 [-6.25, +11.73], size +4.50 [-1.42, +11.29] -> not supported
+H4 KNN  : recency +2.83 [-6.48, +12.02], size +6.42 [+2.67, +10.59] -> not supported
+H4 RF   : recency +12.79 [+3.76, +22.43], size +3.94 [+0.56, +7.97] -> supported
+
+test run finished 2026-12-04T11:50:16

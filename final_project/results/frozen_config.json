@@ -1,0 +1,80 @@
+{
+  "frozen_at": "2026-12-04T11:45:58",
+  "master_csv_sha256": "a36c6942e674fd788cab09a8c032bb7db4f308b9879636c72458764388d1565e",
+  "selected": {
+    "Ridge/E1": {
+      "params": {
+        "alpha": 100.0
+      },
+      "val_MAE": 225.5666043525518,
+      "val_RMSE": 330.9165569769639
+    },
+    "Ridge/E2": {
+      "params": {
+        "alpha": 100.0
+      },
+      "val_MAE": 227.6906576830275,
+      "val_RMSE": 325.8290855389964
+    },
+    "Ridge/E3": {
+      "params": {
+        "alpha": 100.0
+      },
+      "val_MAE": 225.95537432029175,
+      "val_RMSE": 323.7852377058854
+    },
+    "KNN/E1": {
+      "params": {
+        "n_neighbors": 3
+      },
+      "val_MAE": 189.8564814814815,
+      "val_RMSE": 295.32783886286
+    },
+    "KNN/E2": {
+      "params": {
+        "n_neighbors": 9
+      },
+      "val_MAE": 200.99243827160495,
+      "val_RMSE": 301.1179071655736
+    },
+    "KNN/E3": {
+      "params": {
+        "n_neighbors": 5
+      },
+      "val_MAE": 188.69083333333333,
+      "val_RMSE": 280.05504905286034
+    },
+    "RF/E1": {
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "val_MAE": 151.6684236111111,
+      "val_RMSE": 239.76111109152018
+    },
+    "RF/E2": {
+      "params": {
+        "max_depth": 16,
+        "min_samples_leaf": 1
+      },
+      "val_MAE": 163.15052220033897,
+      "val_RMSE": 250.36323877359158
+    },
+    "RF/E3": {
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "val_MAE": 158.9549722222222,
+      "val_RMSE": 241.33457912964016
+    }
+  },
+  "boundary_extensions": {},
+  "best_E2_model": "RF",
+  "best_naive": "lag_1",
+  "rf_seeds": [
+    42,
+    43,
+    44
+  ]
+}

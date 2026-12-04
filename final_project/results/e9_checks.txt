@@ -1,0 +1,11 @@
+[PASS] lag_1/24/168 equal y at timestamp - k hours (timestamp join)  (max diff 0.0)
+[PASS] E2 weather columns equal the previous hour's raw weather
+[PASS] no E2 weather column equals the target-hour column for all rows
+[INFO] drop-then-shift(24) would mis-align 288 of 8297 eligible rows
+[PASS] scenario whitelists exclude target and management columns
+[PASS] E2 contains no target-hour weather
+[PASS] T1 MAE recomputed from predictions_test.csv.gz  (max diff 2.84e-14)
+[PASS] every model/scheme predicts the same 3,425 timestamps
+[PASS] Drift_total = Drift_recency + Drift_size  (max diff 0.00e+00)
+[PASS] RF E2 frozen seed 42 refit equals saved predictions  (max diff 6.82e-13)
+[INFO] training-window ordering (train max timestamp < first predicted hour) is asserted inside experiments/e2_test.py for every monthly refit

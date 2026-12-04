@@ -1,0 +1,60 @@
+== Naive baselines, validation (June) MAE / RMSE
+lag_1    MAE   292.63  RMSE   400.81
+lag_24   MAE   409.61  RMSE   664.22
+lag_168  MAE   297.08  RMSE   547.37
+best naive on validation: lag_1
+
+== Selected hyperparameters (validation MAE, seed 42 for RF)
+Ridge/E1  alpha=100.0                              val MAE   225.57  RMSE   330.92
+Ridge/E2  alpha=100.0                              val MAE   227.69  RMSE   325.83
+Ridge/E3  alpha=100.0                              val MAE   225.96  RMSE   323.79
+KNN/E1    n_neighbors=3                            val MAE   189.86  RMSE   295.33
+KNN/E2    n_neighbors=9                            val MAE   200.99  RMSE   301.12
+KNN/E3    n_neighbors=5                            val MAE   188.69  RMSE   280.06
+RF/E1     max_depth=None, min_samples_leaf=1       val MAE   151.67  RMSE   239.76
+RF/E2     max_depth=16, min_samples_leaf=1         val MAE   163.15  RMSE   250.36
+RF/E3     max_depth=None, min_samples_leaf=1       val MAE   158.95  RMSE   241.33
+boundary extensions used: none
+best E2 model on validation: RF
+
+== X2 Ridge on E2 (train = Dec 8 - May 31, validation = June)
+ alpha  train_MAE  train_RMSE  train_MSE_unclipped  val_MAE  val_RMSE  coef_L2
+0.0001        112       187.8            3.534e+04    228.6     327.5    392.5
+ 0.001        112       187.8            3.534e+04    228.6     327.5    392.5
+  0.01        112       187.8            3.534e+04    228.6     327.5    392.5
+   0.1        112       187.8            3.534e+04    228.6     327.5    392.5
+     1        112       187.8            3.534e+04    228.6     327.5    392.4
+    10      112.1       187.8            3.534e+04    228.5     327.3    390.6
+   100      112.5       188.2            3.549e+04    227.7     325.8    375.1
+  1000      121.2       202.9            4.126e+04    239.7     340.8    295.8
+ 1e+04      217.2       313.3            9.818e+04      433     583.1      153
+ 1e+05      359.7       481.9            2.322e+05    759.3     972.5     30.2
+
+== X3 KNN on E2 (training error is resubstitution: each point is its own neighbour)
+ k  train_MAE  train_RMSE  val_MAE  val_RMSE
+ 1          0           0    222.6     337.4
+ 3      56.15       104.1    202.5     299.9
+ 5      65.34       120.5    202.5     297.8
+ 9       76.9       138.6      201     301.1
+15      85.01       151.6    206.4     312.1
+25      93.17       164.9    212.3     321.4
+49      104.4       181.5    222.1       341
+97      117.3       201.8    245.4     373.5
+
+== X3 single decision tree on E2 (seed 42)
+max_depth  actual_depth  leaves  train_MAE  train_RMSE  val_MAE  val_RMSE
+        2             2       4      162.1       239.2    336.4     454.3
+        3             3       8      132.2       199.1    327.9     431.2
+        4             4      16        109       167.7    281.8     376.8
+        6             6      63      76.93       126.1    210.4     297.5
+        8             8     214      55.34       92.59    214.3       340
+       12            12    1213      20.88       41.22    202.9     335.9
+       16            16    2777      4.244       10.54    206.1     348.2
+     None            26    4025          0           0    209.3     348.3
+
+== Dev check for H2 (RF, E2, selected params, seed 42, predicting June)
+train Dec 8 - Feb 28 (winter only, n=1992): June MAE 615.6, signed error -547.1
+train Dec 8 - May 31 (n=4152): June MAE 163.2, signed error +2.0
+(the plan quotes 656 and 172 from an earlier run whose exact settings are not in the repo)
+
+wrote frozen_config.json at 2026-12-04T11:45:58

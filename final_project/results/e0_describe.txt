@@ -1,0 +1,53 @@
+== Counts (raw / eligible / train / val / test)
+{'raw': 8760, 'eligible': 8297, 'train': 4152, 'val': 720, 'test': 3425}
+non-functioning hours: 295
+non-functioning hours by month: 2018-04: 24, 2018-05: 24, 2018-09: 96, 2018-10: 79, 2018-11: 72
+
+== Mean rentals per functioning hour, by season
+Seasons
+Winter     225.5
+Spring     746.3
+Summer    1034.1
+Autumn     924.1
+
+== Mean rentals per functioning hour, by month
+             mean  size
+timestamp              
+2017-12     249.1   744
+2018-01     201.6   744
+2018-02     225.9   672
+2018-03     511.6   744
+2018-04     753.2   696
+2018-05     982.1   720
+2018-06    1245.7   720
+2018-07     987.2   744
+2018-08     876.2   744
+2018-09    1079.5   624
+2018-10     978.5   665
+2018-11     718.7   648
+
+== Mean rentals at 0-10 C, by season (two boundary conventions)
+0 <= T <= 10:
+          mean   size
+Seasons              
+Winter   286.5  769.0
+Spring   376.2  725.0
+Summer     NaN    NaN
+Autumn   657.6  644.0
+0 <= T < 10:
+          mean   size
+Seasons              
+Winter   286.5  769.0
+Spring   371.3  714.0
+Summer     NaN    NaN
+Autumn   657.5  635.0
+
+== Training max temperature (target hour): 29.4
+share of test hours above it: 0.1626 (557 of 3425)
+training max rentals: 3251; share of test hours above it: 0.0009
+
+== Mean rentals by 2 C temperature bin and season (functioning hours, >= 30 hours per bin)
+Winter: -16..-14: 91; -14..-12: 171; -12..-10: 148; -10..-8: 167; -8..-6: 188; -6..-4: 176; -4..-2: 229; -2..+0: 226; +0..+2: 236; +2..+4: 275; +4..+6: 322; +6..+8: 428
+Spring: +0..+2: 260; +2..+4: 323; +4..+6: 366; +6..+8: 399; +8..+10: 448; +10..+12: 571; +12..+14: 724; +14..+16: 688; +16..+18: 947; +18..+20: 1100; +20..+22: 1258; +22..+24: 1398; +24..+26: 1569
+Summer: +18..+20: 696; +20..+22: 758; +22..+24: 1012; +24..+26: 1092; +26..+28: 1174; +28..+30: 1145; +30..+32: 1178; +32..+34: 1171; +34..+36: 965; +36..+38: 884
+Autumn: +0..+2: 467; +2..+4: 510; +4..+6: 679; +6..+8: 622; +8..+10: 826; +10..+12: 770; +12..+14: 951; +14..+16: 1040; +16..+18: 887; +18..+20: 1081; +20..+22: 1033; +22..+24: 1301; +24..+26: 1536; +26..+28: 1584

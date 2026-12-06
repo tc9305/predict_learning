@@ -1,0 +1,16 @@
+model,month,params,val_month,val_MAE,same_as_june
+Ridge,7,"{""alpha"": 100.0}",6,227.69065768302744,True
+Ridge,8,"{""alpha"": 0.0001}",7,204.07849362514295,False
+Ridge,9,"{""alpha"": 0.0001}",8,172.14555557455347,False
+Ridge,10,"{""alpha"": 0.0001}",9,200.66928116542172,False
+Ridge,11,"{""alpha"": 10.0}",10,187.04184135987907,False
+KNN,7,"{""n_neighbors"": 9}",6,200.99243827160495,True
+KNN,8,"{""n_neighbors"": 9}",7,188.5055256869773,True
+KNN,9,"{""n_neighbors"": 9}",8,155.7631421744325,True
+KNN,10,"{""n_neighbors"": 9}",9,166.52635327635326,True
+KNN,11,"{""n_neighbors"": 15}",10,140.95909774436092,False
+RF,7,"{""max_depth"": 16, ""min_samples_leaf"": 1}",6,163.15052220033897,True
+RF,8,"{""max_depth"": 16, ""min_samples_leaf"": 5}",7,115.54679353058756,False
+RF,9,"{""max_depth"": null, ""min_samples_leaf"": 1}",8,89.99379032258064,False
+RF,10,"{""max_depth"": null, ""min_samples_leaf"": 1}",9,99.47859775641025,False
+RF,11,"{""max_depth"": null, ""min_samples_leaf"": 1}",10,80.77467669172933,False

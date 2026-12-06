@@ -11,6 +11,7 @@
 ..\.venv\Scripts\python -m experiments.e2_test
 ..\.venv\Scripts\python -m experiments.e9_checks
 ..\.venv\Scripts\python -m experiments.e4_exploratory
+..\.venv\Scripts\python -m experiments.e5_monthly_reselect
 ..\.venv\Scripts\python -m experiments.e3_results_md
 ```
 
@@ -258,7 +259,7 @@ H3 的判定只比大小：Ridge、RF 的 Gain_weather 從凍結到擴張變得�
 
 ## 12. 探索性補充（看過測試結果後才做，不算預先登記的檢驗）
 
-程式：`experiments/e4_exploratory.py`；完整輸出：`results/e4_exploratory.txt`。主結果與假說判定不變。區間同樣是 7 天區塊 bootstrap。
+程式：`experiments/e4_exploratory.py`、`experiments/e5_monthly_reselect.py`；完整輸出：`results/e4_exploratory.txt`、`results/e5_monthly_reselect.txt`。主結果與假說判定不變。區間同樣是 7 天區塊 bootstrap。
 
 ### 12.1 較強的 naive 基準
 
@@ -329,4 +330,16 @@ lag_1 在尖峰前後一小時變化最大的時候錯最多。季節 naive「�
 | >29.4 | 557 | +49.9 | +49.6 | +50.9 |
 
 凍結模型從 20°C 以上開始系統性高估；擴張重訓把 20–29.4°C 的高估從 +32～+34 縮到 +9～+11，但高於訓練最高溫 29.4°C 的小時，三種訓練方式都還高估約 50。
+
+### 12.5 每月重選超參數（計畫書的補充分析）
+
+擴張重訓時，每個月改用「前一個月」當驗證集重新挑超參數（網格同 e1），再用到上個月底的全部資料重訓。程式：`experiments/e5_monthly_reselect.py`。
+
+| 模型（E2） | 固定 6 月超參數 | 每月重選 | 差（固定 − 重選） | 與 6 月選擇不同的月份 |
+|---|---|---|---|---|
+| Ridge | 186.8 | 186.0 | +0.8（+0.0 至 +1.6） | 4 / 5 |
+| KNN | 156.6 | 157.2 | -0.6（-1.6 至 +0.2） | 1 / 5 |
+| RF | 92.5 | 93.1 | -0.6（-1.2 至 -0.0） | 4 / 5 |
+
+三個模型的差距都在 1 以內（最大 0.78），雖然選到的超參數常常改變。固定超參數不影響 X6 的結論，計畫書「主實驗固定超參數」的設計成立。
 

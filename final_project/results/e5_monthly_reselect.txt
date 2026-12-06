@@ -1,0 +1,25 @@
+Exploratory: monthly hyperparameter re-selection (E2), run after the test results were seen.
+
+== Hyperparameters chosen each month (validated on the previous month)
+model  month                                     params  val_month  val_MAE  same_as_june
+Ridge      7                           {"alpha": 100.0}          6    227.7          True
+Ridge      8                          {"alpha": 0.0001}          7    204.1         False
+Ridge      9                          {"alpha": 0.0001}          8    172.1         False
+Ridge     10                          {"alpha": 0.0001}          9    200.7         False
+Ridge     11                            {"alpha": 10.0}         10    187.0         False
+  KNN      7                         {"n_neighbors": 9}          6    201.0          True
+  KNN      8                         {"n_neighbors": 9}          7    188.5          True
+  KNN      9                         {"n_neighbors": 9}          8    155.8          True
+  KNN     10                         {"n_neighbors": 9}          9    166.5          True
+  KNN     11                        {"n_neighbors": 15}         10    141.0         False
+   RF      7   {"max_depth": 16, "min_samples_leaf": 1}          6    163.2          True
+   RF      8   {"max_depth": 16, "min_samples_leaf": 5}          7    115.5         False
+   RF      9 {"max_depth": null, "min_samples_leaf": 1}          8     90.0         False
+   RF     10 {"max_depth": null, "min_samples_leaf": 1}          9     99.5         False
+   RF     11 {"max_depth": null, "min_samples_leaf": 1}         10     80.8         False
+
+== Expanding scheme, E2: fixed June hyperparameters vs monthly re-selection (diff = fixed - reselect, positive = re-selection better; 7-day block bootstrap)
+model  MAE_expanding_fixed  MAE_expanding_reselect  diff_fixed_minus_reselect  ci7_lo  ci7_hi
+Ridge               186.78                  186.00                       0.78    0.00    1.61
+  KNN               156.59                  157.19                      -0.59   -1.60    0.15
+   RF                92.54                   93.13                      -0.59   -1.22   -0.04

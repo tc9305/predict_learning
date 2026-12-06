@@ -94,6 +94,7 @@ w("重跑方式（在 `final_project/`，約 3 分鐘）：\n")
 w("```text\n..\\.venv\\Scripts\\python -m src.data\n..\\.venv\\Scripts\\python -m experiments.e0_describe\n"
   "..\\.venv\\Scripts\\python -m experiments.e1_validate\n..\\.venv\\Scripts\\python -m experiments.e2_test\n"
   "..\\.venv\\Scripts\\python -m experiments.e9_checks\n..\\.venv\\Scripts\\python -m experiments.e4_exploratory\n"
+  "..\\.venv\\Scripts\\python -m experiments.e5_monthly_reselect\n"
   "..\\.venv\\Scripts\\python -m experiments.e3_results_md\n```\n")
 w("數字單位：MAE、RMSE、有號誤差都是「每小時租借次數」；相對 MAE = MAE ÷ 該時段平均租借量。"
   "括號內是 7 天區塊 bootstrap 的 95% 區間（1,000 次，兩模型抽相同日期）。RF 是 seed 42/43/44 的平均。\n")
@@ -376,7 +377,7 @@ w("- 模型比較是在同一組特徵下進行；第 12.2 節顯示 Ridge 的�
 
 # ------------------------------------------------------------------ 12. exploratory
 w("\n## 12. 探索性補充（看過測試結果後才做，不算預先登記的檢驗）\n")
-w("程式：`experiments/e4_exploratory.py`；完整輸出：`results/e4_exploratory.txt`。主結果與假說判定不變。"
+w("程式：`experiments/e4_exploratory.py`、`experiments/e5_monthly_reselect.py`；完整輸出：`results/e4_exploratory.txt`、`results/e5_monthly_reselect.txt`。主結果與假說判定不變。"
   "區間同樣是 7 天區塊 bootstrap。\n")
 w("### 12.1 較強的 naive 基準\n")
 rf_vs = {sc: grab(rf"RF E2 {sc}\s*: MAE [\d.]+; seasonal naive [\d.]+; diff (\S+ \[[^\]]+\])", x_txt) for sc in SCHEMES}
@@ -426,6 +427,19 @@ for b, g in XD.groupby("temp_band", sort=False):
 w(table(["目標小時氣溫 (°C)", "n", "凍結 有號誤差", "擴張", "滑動"], rows))
 w("\n凍結模型從 20°C 以上開始系統性高估；擴張重訓把 20–29.4°C 的高估從 +32～+34 縮到 +9～+11，但高於訓練最高溫 29.4°C 的小時，"
   "三種訓練方式都還高估約 50。\n")
+
+w("### 12.5 每月重選超參數（計畫書的補充分析）\n")
+R5 = pd.read_csv(RES / "e5_monthly_reselect.csv")
+C5 = pd.read_csv(RES / "e5_monthly_params.csv")
+w("擴張重訓時，每個月改用「前一個月」當驗證集重新挑超參數（網格同 e1），再用到上個月底的全部資料重訓。"
+  "程式：`experiments/e5_monthly_reselect.py`。\n")
+rows = [[r.model, f"{r.MAE_expanding_fixed:.1f}", f"{r.MAE_expanding_reselect:.1f}",
+         f"{r.diff_fixed_minus_reselect:+.1f}（{r.ci7_lo:+.1f} 至 {r.ci7_hi:+.1f}）",
+         f"{int((~C5[C5.model == r.model].same_as_june).sum())} / 5"] for _, r in R5.iterrows()]
+w(table(["模型（E2）", "固定 6 月超參數", "每月重選", "差（固定 − 重選）", "與 6 月選擇不同的月份"], rows))
+assert R5.diff_fixed_minus_reselect.abs().max() < 1
+w(f"\n三個模型的差距都在 1 以內（最大 {R5.diff_fixed_minus_reselect.abs().max():.2f}），雖然選到的超參數常常改變。"
+  "固定超參數不影響 X6 的結論，計畫書「主實驗固定超參數」的設計成立。\n")
 
 OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
 print("wrote", OUT)

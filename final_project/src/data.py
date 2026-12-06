@@ -35,6 +35,17 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def sha256_variants(path):
+    """SHA-256 of the file as stored and with LF / CRLF line endings.
+
+    Git may check text files out with CRLF on Windows and LF on macOS/Linux,
+    so a hash recorded on one OS is matched against both line-ending forms.
+    """
+    raw = Path(path).read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return {hashlib.sha256(b).hexdigest() for b in (raw, lf, lf.replace(b"\n", b"\r\n"))}
+
+
 def build_master():
     raw = pd.read_csv(CSV, encoding="latin-1")
     raw.columns = RAW_NAMES
@@ -105,7 +116,7 @@ def load_master():
 
 if __name__ == "__main__":
     h = sha256(CSV)
-    assert h == EXPECTED_SHA256, f"CSV hash changed: {h}"
+    assert EXPECTED_SHA256 in sha256_variants(CSV), f"CSV content changed: {h}"
     df = build_master()
     counts = check_counts(df)
     MASTER.parent.mkdir(parents=True, exist_ok=True)

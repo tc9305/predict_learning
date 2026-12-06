@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.data import ROOT, MASTER, TEST_MONTHS, load_master, sha256
+from src.data import ROOT, MASTER, TEST_MONTHS, load_master, sha256, sha256_variants
 from src.features import SCENARIOS, ABLATIONS
 from src.models import (RF_SEEDS, eligible, fit_predict, frozen_train, test_rows,
                         train_window, mae, rmse, signed)
@@ -78,7 +78,7 @@ def boot_diff(err_a, err_b, ts, block_days, n_boot=N_BOOT, seed=0):
 def main():
     assert PREREG.exists() and CONFIG.exists(), "freeze PREREGISTRATION.md and frozen_config.json first"
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
-    assert cfg["master_csv_sha256"] == sha256(MASTER), "master.csv changed after freezing"
+    assert cfg["master_csv_sha256"] in sha256_variants(MASTER), "master.csv changed after freezing"
     started = datetime.now().isoformat(timespec="seconds")
     p(f"test run started {started}")
     p(f"PREREGISTRATION.md sha256 {sha256(PREREG)} (modified "

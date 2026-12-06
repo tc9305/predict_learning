@@ -148,7 +148,7 @@ cd HW3
 
 第一個指令印出語言距離表與 SOM 地圖，並產生 `p1_som_map.png`；第二個指令訓練 RBF 與 MLP 網路，印出結果表，並產生兩張擬合圖（約 2 分鐘）。驗證程式 `p1_checks`、`p2_checks`、`p3_checks` 的說明見 [HW3 作業說明](HW3/README.md)。
 
-**期末專題**（在 `final_project` 資料夾內，全部約 3 分鐘）：
+**期末專題**（在 `final_project` 資料夾內，全部約 9 分鐘）：
 
 ```powershell
 cd final_project
@@ -157,10 +157,12 @@ cd final_project
 ..\.venv\Scripts\python.exe -m experiments.e1_validate
 ..\.venv\Scripts\python.exe -m experiments.e2_test
 ..\.venv\Scripts\python.exe -m experiments.e9_checks
+..\.venv\Scripts\python.exe -m experiments.e4_exploratory
+..\.venv\Scripts\python.exe -m experiments.e5_monthly_reselect
 ..\.venv\Scripts\python.exe -m experiments.e3_results_md
 ```
 
-依序是：建立 `data/master.csv` 並核對筆數、資料描述、驗證集選參、測試集實驗、獨立檢查、產生 `RESULTS.md`。重跑 `e1_validate` 會覆寫凍結設定 `results/frozen_config.json` 的時間戳；只想重畫圖 3、4 時，加上 `--figures-only`。
+依序是：建立 `data/master.csv` 並核對筆數、資料描述、驗證集選參、測試集實驗、獨立檢查、兩個探索性補充分析（看過測試結果後才做，約 6 分鐘）、產生 `RESULTS.md`。重跑 `e1_validate` 會覆寫凍結設定 `results/frozen_config.json` 的時間戳；只想重畫圖 3、4 時，加上 `--figures-only`。
 
 **HW2、HW3 報告**以 XeLaTeX 編譯（例如 MiKTeX 或 TeX Live），以 HW2 為例：
 
